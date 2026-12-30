@@ -2,7 +2,7 @@
 
 *Select, Don’t Estimate: Cross-Modal Evidence for Correcting Misaligned LiDAR–Camera Fusion*
 
-[中文导读](GUIDE.zh-CN.md) · [Worked examples](examples/walkthrough.py) · [Tables 1–6](experiments/RESULTS.md)
+[arXiv:2612.46834](https://arxiv.org/abs/2612.46834) · [中文导读](GUIDE.zh-CN.md) · [Worked examples](examples/walkthrough.py) · [Tables 1–7](experiments/RESULTS.md) · [Citation](#citation)
 
 **Five LiDAR scans agree on the shape of a street. Three put it two meters to the right of the other two. Which group should move?**
 
@@ -35,12 +35,24 @@ The [temporal example](examples/walkthrough.py#L39) asks a different question. I
 
 ### Reading the evidence
 
-Start with [Table 3](experiments/RESULTS.md#3-choosing-a-reference). On MV2DFusion at spatial severity 3, choosing the largest group gives 46.4% mAP, compared with 71.4% for image-based selection. Then look at Table 1. At 0.25 m, only 493 of 6,019 frames qualify for the selection metric. Small shifts can fall below the grouping threshold, so selection accuracy and end-to-end mAP answer different questions.
+Start with [Table 4](experiments/RESULTS.md#4-choosing-a-reference). On MV2DFusion at spatial severity 3, choosing the largest group gives 46.4% mAP, compared with 71.4% for image-based selection. Then look at [Table 1](experiments/RESULTS.md#1-when-can-a-group-be-identified). At 0.25 m, only 493 of 6,019 frames qualify for the selection metric. Small shifts can fall below the grouping threshold, so selection accuracy and end-to-end mAP answer different questions.
 
-For the temporal case, compare the single-frame rule with the joint filter in Table 5. A repeated image can reveal the **start** of a delay. Once the stream stays one frame behind, successive images may differ again.
+For the temporal case, compare the single-frame rule with the joint filter in [Table 6](experiments/RESULTS.md#6-distinguishing-a-repeat-from-a-persistent-delay). A repeated image can reveal the **start** of a delay. Once the stream stays one frame behind, successive images may differ again.
 
 ## Scope
 
 The [examples](examples/walkthrough.py) use synthetic observations and call the same selection and filtering functions as the detector adapters. They can be read directly or tried with `python -m examples.walkthrough` from this directory using NumPy, SciPy and pyquaternion. The [tests](tests/test_pickalign.py) show the expected behavior at decision boundaries.
 
-The detector integrations are reference code for [MV2DFusion](https://github.com/wangzt-halo/MV2DFusion) and [BEVFusion](https://github.com/mit-han-lab/bevfusion). Full experiments rely on those projects, their configurations and weights, [nuScenes](https://www.nuscenes.org/nuscenes) and [MultiCorrupt](https://github.com/ika-rwth-aachen/MultiCorrupt). These external assets are omitted. [Experiment notes](experiments/RESULTS.md) explain the comparisons, data splits and timing scope.
+[Table 2](experiments/RESULTS.md#2-detector-integration) compares how PickAlign integrates with [MV2DFusion](https://github.com/wangzt-halo/MV2DFusion) and [BEVFusion](https://github.com/mit-han-lab/bevfusion). Full experiments rely on those projects, their configurations and weights, [nuScenes](https://www.nuscenes.org/nuscenes) and [MultiCorrupt](https://github.com/ika-rwth-aachen/MultiCorrupt). These external assets are omitted. [Experiment notes](experiments/RESULTS.md) explain the comparisons, data splits and timing scope.
+
+## Citation
+
+```bibtex
+@article{zhou2026pickalign,
+  title={Select, Don't Estimate: Cross-Modal Evidence
+         for Correcting Misaligned LiDAR-Camera Fusion},
+  author={Zhou, Shencheng and Zou, Zhuoqun and Qian, Quan},
+  journal={arXiv preprint arXiv:2612.46834},
+  year={2026}
+}
+```

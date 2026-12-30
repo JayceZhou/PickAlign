@@ -237,7 +237,7 @@ def main():
         help="Clean denominator for controls that run only on degraded data",
     )
     p.add_argument(
-        "--key-split", type=Path, help="Spatial severity-2 diagnostics JSON for the Table 4 subsets"
+        "--key-split", type=Path, help="Spatial severity-2 diagnostics JSON for the Table 5 subsets"
     )
     p.add_argument("--split", choices=["val150", "val120", "dev30"], default="val150")
     p.add_argument("--conditions", nargs="+", required=True)

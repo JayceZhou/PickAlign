@@ -1,6 +1,6 @@
 # 读懂 PickAlign 的两个例子
 
-[English](README.md) · [示例代码](examples/walkthrough.py) · [论文表 1–6](experiments/RESULTS.md)
+[arXiv 论文](https://arxiv.org/abs/2612.46834) · [English](README.md) · [示例代码](examples/walkthrough.py) · [论文表 1–7](experiments/RESULTS.md) · [引用格式](README.md#citation)
 
 读论文第 4 节时，可以先想两个问题。点云已经彼此对齐，为什么整条街还可能偏移两米？相机和 LiDAR 看到的车完全重合，为什么两个传感器还可能同时晚一帧？
 
@@ -46,7 +46,7 @@ $$
 - 若只有单扫描组有有效距离，就选其中距离最小的组。所有候选都缺少匹配时，保留原始扫描。
 - 若[分组](pickalign/spatial.py#L25)只得到一组，就跳过候选比较。组间没有相对位姿差异时，方法无法从扫描之间恢复共同偏移。
 
-真实数据还要先判断是否值得做配准。[register](pickalign/spatial.py#L188) 检查近邻距离小于 0.3 m 的点所占比例。重叠率足够高时直接保留原位，较低时用一半点做 ICP，再用另一半验证重叠率是否改善。分组的一致性条件是相对平移小于 0.5 m 且旋转小于 0.6°。这也解释了[表 1](experiments/RESULTS.md) 中 0.25 m 条件下能进入比较的帧为什么很少。
+真实数据还要先判断是否值得做配准。[register](pickalign/spatial.py#L188) 检查近邻距离小于 0.3 m 的点所占比例。重叠率足够高时直接保留原位，较低时用一半点做 ICP，再用另一半验证重叠率是否改善。分组的一致性条件是相对平移小于 0.5 m 且旋转小于 0.6°。这也解释了[表 1](experiments/RESULTS.md#1-when-can-a-group-be-identified) 中 0.25 m 条件下能进入比较的帧为什么很少。
 
 ## 例二　两个传感器相互对得上，也可能一起晚到
 
@@ -67,6 +67,6 @@ $$
 2. **式 (6)**　有检测框时，[lag_distances](pickalign/geometry.py#L279) 为每路相机按 `0, +1, −1` 的顺序计算三个距离。[relative_lrs](pickalign/temporal.py#L193) 将距离换成似然比。三个距离全部缺失时，该路不提供跨模态证据。仅部分缺失时，缺失项取 250 px。
 3. **式 (7)**　[run_filter](pickalign/temporal.py#L206) 保存一个 LiDAR 和六路相机的 $2^7=128$ 种联合状态。[contract](pickalign/temporal.py#L121) 沿七个轴逐一更新，保留传感器之间的相关性。每个场景从头初始化，每路初始延迟概率为 0.1，保持原状态的概率为 0.8。车速低于 1 m/s 时只做状态转移。
 
-最后对每个传感器分别计算延迟的边缘概率，达到 0.9 才采取动作。示例得到 LiDAR 为 1，六路相机为 `[1, 0, 0, 0, 0, 0]`。[点云加载器](pickalign/loaders.py#L87) 根据车辆位姿把上一帧点云变换到当前帧，[检测器接口](pickalign/hosts.py) 屏蔽前相机。
+最后对每个传感器分别计算延迟的边缘概率，达到 0.9 才采取动作。示例得到 LiDAR 为 1，六路相机为 `[1, 0, 0, 0, 0, 0]`。[点云加载器](pickalign/loaders.py#L87) 根据车辆位姿把上一帧点云变换到当前帧，[检测器接口](pickalign/hosts.py) 屏蔽前相机。两种检测器如何屏蔽图像信息，见[表 2](experiments/RESULTS.md#2-detector-integration)。
 
-**再往后想一帧。** 假设相机持续晚一帧，三次收到的图像依次是 A、A、B。第三次图像变了，延迟却还在。带着这个例子去看[表 5](experiments/RESULTS.md#5-distinguishing-a-repeat-from-a-persistent-delay)，就能理解为什么要比较单帧规则、去掉跨模态证据和完整滤波器。
+**再往后想一帧。** 假设相机持续晚一帧，三次收到的图像依次是 A、A、B。第三次图像变了，延迟却还在。带着这个例子去看[表 6](experiments/RESULTS.md#6-distinguishing-a-repeat-from-a-persistent-delay)，就能理解为什么要比较单帧规则、去掉跨模态证据和完整滤波器。
